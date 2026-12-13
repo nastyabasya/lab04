@@ -1,3 +1,4 @@
+
 # Diagram klas - Gra w warcaby
 
 ```mermaid
@@ -54,9 +55,14 @@ classDiagram
     class GameServer {
         -int port
         -List~ClientHandler~ clients
-        +start()
-        +broadcast(String message)
-        +stop()
+        -ServerSocket serverSocket
+        -int boundPort
+        +GameServer(int port)
+        +start() throws IOException
+        +broadcast(String message) void
+        +getBoundPort() int
+        +stop() void
+        +main(String[] args) void
     }
 
     class ClientHandler {
@@ -64,21 +70,29 @@ classDiagram
         -PieceColor playerColor
         -Game game
         -GameServer server
-        +sendMessage(String message)
-        +run()
-        -handleMove(String move)
-        +closeConnection()
+        -PrintWriter out
+        -BufferedReader in
+        +ClientHandler(Socket socket, PieceColor playerColor, Game game, GameServer server)
+        +sendMessage(String message) void
+        +run() void
+        -handleMove(String move) void
+        +closeConnection() void
     }
 
     class GameClient {
         -ConsoleBoardRenderer renderer
         -String myColor
-        +start(String host, int port)
-        -listenToServer(BufferedReader in)
+        +start(String host, int port) void
+        -listenToServer(BufferedReader in) void
+        +main(String[] args) void
     }
 
     class ConsoleBoardRenderer {
-        +render(String boardData)
+        +render(String boardData) void
+    }
+
+    class Runnable {
+        <<interface>>
     }
 
     Game *-- Board
@@ -87,9 +101,12 @@ classDiagram
     Field o-- Piece
     Piece --> PieceColor
     Game --> PieceColor
+
     GameServer o-- ClientHandler
     ClientHandler --> Game
     ClientHandler --> GameServer
     ClientHandler --> PieceColor
+    ClientHandler ..|> Runnable
+
     GameClient --> ConsoleBoardRenderer
 ```
