@@ -24,7 +24,7 @@ public class GameServer {
     public void start() throws IOException {
         serverSocket = new ServerSocket(port);
         boundPort = serverSocket.getLocalPort();
-        System.out.println("Serwer uruchomiony na porcie: " + boundPort);
+        System.out.println("Server started on port: " + boundPort);
 
         Game game = new Game();
 
@@ -32,19 +32,19 @@ public class GameServer {
         ClientHandler whiteHandler = new ClientHandler(whiteSocket, PieceColor.WHITE, game, this);
         clients.add(whiteHandler);
         whiteHandler.sendMessage("WELCOME WHITE");
-        whiteHandler.sendMessage("INFO Grasz białymi (WHITE). Czekamy na drugiego gracza...");
+        whiteHandler.sendMessage("INFO You are playing as white (WHITE). Waiting for the second player...");
         new Thread(whiteHandler).start();
-        System.out.println("Połączono gracza 1 (WHITE).");
+        System.out.println("Player 1 (WHITE) connected.");
 
         Socket blackSocket = serverSocket.accept();
         ClientHandler blackHandler = new ClientHandler(blackSocket, PieceColor.BLACK, game, this);
         clients.add(blackHandler);
         blackHandler.sendMessage("WELCOME BLACK");
-        blackHandler.sendMessage("INFO Grasz czarnymi (BLACK).");
+        blackHandler.sendMessage("INFO You are playing as black (BLACK).");
         new Thread(blackHandler).start();
-        System.out.println("Połączono gracza 2 (BLACK).");
+        System.out.println("Player 2 (BLACK) connected.");
 
-        broadcast("INFO Obaj gracze są gotowi. Zaczynamy grę!");
+        broadcast("INFO Both players are ready. Starting the game!");
         String boardText = game.getBoardAsString().replace("\n", "|");
         broadcast("BOARD " + boardText);
         broadcast("TURN " + game.getCurrentTurn());
@@ -82,7 +82,7 @@ public class GameServer {
         try {
             server.start();
         } catch (IOException e) {
-            System.out.println("Błąd serwera: " + e.getMessage());
+            System.out.println("Server error: " + e.getMessage());
         }
     }
 }

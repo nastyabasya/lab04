@@ -40,7 +40,7 @@ public class ClientHandler implements Runnable {
                 String trimmed = line.trim();
 
                 if (trimmed.equalsIgnoreCase("QUIT")) {
-                    server.broadcast("INFO Gracz " + playerColor + " opuścił grę.");
+                    server.broadcast("INFO Player " + playerColor + " left the game.");
                     break;
                 }
 
@@ -48,11 +48,11 @@ public class ClientHandler implements Runnable {
                     String move = trimmed.substring(5).trim();
                     handleMove(move);
                 } else {
-                    sendMessage("ERROR Nieznana komenda. Wpisz ruch (np. A3-B4) lub QUIT.");
+                    sendMessage("ERROR Unknown command. Enter move (e.g., A3-B4) or QUIT.");
                 }
             }
         } catch (IOException e) {
-            server.broadcast("INFO Rozłączono gracza " + playerColor + ".");
+            server.broadcast("INFO Player " + playerColor + " disconnected.");
         } finally {
             closeConnection();
         }
@@ -61,18 +61,18 @@ public class ClientHandler implements Runnable {
     private void handleMove(String move) {
         synchronized (game) {
             if (game.isGameOver()) {
-                sendMessage("ERROR Gra jest już zakończona.");
+                sendMessage("ERROR Game is already over.");
                 return;
             }
 
             if (game.getCurrentTurn() != playerColor) {
-                sendMessage("ERROR Teraz nie jest Twoja tura.");
+                sendMessage("ERROR It's not your turn.");
                 return;
             }
 
             boolean isValid = game.makeMove(move);
             if (!isValid) {
-                sendMessage("ERROR Niepoprawny ruch: " + move);
+                sendMessage("ERROR Invalid move: " + move);
                 return;
             }
 
@@ -81,7 +81,7 @@ public class ClientHandler implements Runnable {
 
             if (game.isGameOver()) {
                 PieceColor winner = game.getWinner();
-                server.broadcast("GAME_OVER Zwycięzca: " + winner);
+                server.broadcast("GAME_OVER Winner: " + winner);
             } else {
                 server.broadcast("TURN " + game.getCurrentTurn());
             }
