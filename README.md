@@ -1,12 +1,18 @@
 # Gra w warcaby
 
-Projekt przedstawia grę w warcaby dla dwóch graczy.
-Gra działa w architekturze klient-serwer i wykorzystuje gniazda sieciowe (Socket).
+Projekt przedstawia konsolową grę w warcaby dla dwóch graczy. Gra działa w architekturze klient-serwer i wykorzystuje gniazda sieciowe (`ServerSocket` i `Socket`).
 
 ## Wymagania
 
 - Java 17 lub nowsza
 - Apache Maven
+- JUnit 5
+
+## Podział pakietów
+
+- `warcaby.model` — logika gry, plansza, pola, piony i pozycje.
+- `warcaby.server` — serwer gry (`GameServer`) i obsługa połączeń klientów (`ClientHandler`).
+- `warcaby.client` — klient gry (`GameClient`) i wyświetlanie planszy w konsoli (`ConsoleBoardRenderer`).
 
 ## Zasady gry
 
@@ -25,7 +31,7 @@ Gra działa w architekturze klient-serwer i wykorzystuje gniazda sieciowe (Socke
 8. Ruchy i bicie damką.
 9. Zakończenie gry i remis.
 
-## Uruchomienie projektu
+## Kompilacja i uruchomienie
 
 ### 1. Kompilacja i testy
 

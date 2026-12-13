@@ -38,7 +38,7 @@ public class GameClient {
                 out.println("MOVE " + input);
             }
         } catch (IOException e) {
-            System.out.println("Błąd połączenia z serwerem: " + e.getMessage());
+            System.out.println("Connection error: " + e.getMessage());
         }
     }
 
@@ -53,24 +53,24 @@ public class GameClient {
                 } else if (message.startsWith("TURN ")) {
                     String currentTurn = message.substring(5).trim();
                     if (currentTurn.equals(myColor)) {
-                        System.out.print("Twój ruch (" + myColor + "). Wpisz np. A3-B4: ");
+                        System.out.print("Your turn (" + myColor + "). Enter move (e.g., A3-B4): ");
                     } else {
-                        System.out.println("Tura przeciwnika (" + currentTurn + "). Czekaj...");
+                        System.out.println("Opponent's turn (" + currentTurn + "). Please wait...");
                     }
                 } else if (message.startsWith("INFO ")) {
                     System.out.println("[INFO] " + message.substring(5));
                 } else if (message.startsWith("ERROR ")) {
-                    System.out.println("[BŁĄD] " + message.substring(6));
-                    System.out.print("Spróbuj ponownie: ");
+                    System.out.println("[ERROR] " + message.substring(6));
+                    System.out.print("Try again: ");
                 } else if (message.startsWith("GAME_OVER ")) {
-                    System.out.println("KONIEC GRY! " + message.substring(10));
+                    System.out.println("GAME OVER! " + message.substring(10));
                     System.exit(0);
                 }
             }
-            System.out.println("Serwer zamknął połączenie.");
+            System.out.println("Server closed the connection.");
             System.exit(0);
         } catch (IOException e) {
-            System.out.println("Utracono połączenie z serwerem.");
+            System.out.println("Lost connection with the server.");
             System.exit(0);
         }
     }

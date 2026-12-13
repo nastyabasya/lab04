@@ -7,7 +7,7 @@ public class ConsoleBoardRenderer {
     public void render(String boardData) {
         // Sprawdzamy, czy tekst planszy nie jest pusty
         if (boardData == null || boardData.isEmpty()) {
-            System.out.println("Brak danych planszy.");
+            System.out.println("No board data available.");
             return;
         }
 
