@@ -1,7 +1,7 @@
-package warcaby.model;
+package warcaby.model; //pakiet z logika gry
 
-// Kolory pionkow
-public enum PieceColor {
-    WHITE,
-    BLACK
-}
+// Kolory pionkow ozn. tez graczy i aktualna ture
+public enum PieceColor { //enum-typ z ustalona lista wartosci
+    WHITE, //biale zaczynaja gre
+    BLACK //czarne
+} //koniec enuma piececolor
