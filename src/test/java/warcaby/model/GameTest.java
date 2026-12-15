@@ -1,137 +1,151 @@
 
-package warcaby.model;
+package warcaby.model; // ten sam pakiet co testowane klasy
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Test; // adnotacja @Test z biblioteki JUnit 5
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.*; // metody sprawdzające: assertTrue, assertFalse, assertEquals
 
-class GameTest {
+// Testy jednostkowe zasad gry (bez sieci).
+// Uwaga: w getField() indeksy liczymy od 0, np. getField(3, 1) to pole B4.
+class GameTest { //pocztek klasy z testami
 
+    // Grę zaczynają białe
     @Test
-    void whiteStartsFirst() {
-        Game game = new Game();
+    void whiteStartsFirst() { //nazwa mowi co sprawdzamy
+        Game game = new Game(); //nowa gra
 
-        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn()); //pierwsza tura nalezy do bialych
+    } //koniec testu
+
+    // Po poprawnym ruchu tura przechodzi na czarne
+    @Test
+    void whiteCanMakeMove() { //tura zmienia sie po ruchu
+        Game game = new Game(); //nowa gra
+
+        assertTrue(game.makeMove("A3-B4")); //biale wykonuja ruch
+    }//koniec testu
+
+    // Po poprawnym ruchu tura przechodzi na czarne
+    @Test
+    void turnChangesAfterMove() { // tura zmienia się po ruchu
+        Game game = new Game(); // nowa gra
+
+        game.makeMove("A3-B4");// białe wykonują ruch
+
+        assertEquals(PieceColor.BLACK, game.getCurrentTurn()); //teraz kolej czarnych
     }
 
+    // Czarne nie mogą zacząć gry
     @Test
-    void whiteCanMakeMove() {
-        Game game = new Game();
+    void wrongPlayerCannotMove() {// nie można grać poza swoją turą
+        Game game = new Game();// nowa gra, tura białych
 
-        assertTrue(game.makeMove("A3-B4"));
+        assertFalse(game.makeMove("B6-A5"));// ruch czarnych jest odrzucony
     }
 
+    // Ruch prosto do przodu (nie po przekątnej) jest odrzucany
     @Test
-    void turnChangesAfterMove() {
-        Game game = new Game();
+    void invalidMoveIsRejected() {// błędny ruch jest odrzucany
+        Game game = new Game();// nowa gra
 
-        game.makeMove("A3-B4");
-
-        assertEquals(PieceColor.BLACK, game.getCurrentTurn());
+        assertFalse(game.makeMove("A3-A4"));// A4 to jasne pole w tej samej kolumnie
     }
 
+    // Bicie pojedyncze: biały z A3 bije czarnego na B4 i staje na C5
     @Test
-    void wrongPlayerCannotMove() {
-        Game game = new Game();
+    void playerCanCaptureOpponentPiece() {// można zbić pionek przeciwnika
+        Game game = new Game();// nowa gra
 
-        assertFalse(game.makeMove("B6-A5"));
+        Board board = game.getBoard();// pobieramy planszę, żeby ją przygotować
+
+        board.getField(3, 1).setPiece(new Piece(PieceColor.BLACK));// stawiamy czarny pionek na B4
+
+        assertTrue(game.makeMove("A3-C5"));// biały przeskakuje nad B4
+
+        assertTrue(board.getField(3, 1).isEmpty());// zbity pionek zniknął z B4
     }
 
+    // Ruch do tyłu jest odrzucany (uwaga: pole B2 jest tu dodatkowo zajęte)
     @Test
-    void invalidMoveIsRejected() {
-        Game game = new Game();
+    void pieceCannotMoveBackwards() {// pionek nie może iść do tyłu
+        Game game = new Game();// nowa gra
 
-        assertFalse(game.makeMove("A3-A4"));
+        assertFalse(game.makeMove("A3-B2"));// ruch z wiersza 3 do wiersza 2 jest odrzucony
     }
 
+    // Nie można przeskoczyć nad pustym polem
     @Test
-    void playerCanCaptureOpponentPiece() {
-        Game game = new Game();
+    void pieceCannotCaptureEmptyField() {// bicie wymaga pionka przeciwnika
+        Game game = new Game();// nowa gra, pole B4 jest puste
 
-        Board board = game.getBoard();
-
-        board.getField(3, 1).setPiece(new Piece(PieceColor.BLACK));
-
-        assertTrue(game.makeMove("A3-C5"));
-
-        assertTrue(board.getField(3, 1).isEmpty());
+        assertFalse(game.makeMove("A3-C5"));// nie ma czego zbić, więc ruch jest odrzucony
     }
 
+    // Kolumna I nie istnieje, więc ruch jest odrzucany
     @Test
-    void pieceCannotMoveBackwards() {
-        Game game = new Game();
+    void pieceCannotMoveOutsideBoard() {// nie można wyjść poza planszę
+        Game game = new Game();// nowa gra
 
-        assertFalse(game.makeMove("A3-B2"));
+        assertFalse(game.makeMove("A3-I4"));// są tylko kolumny od A do H
     }
 
+    // Na początku gry jest 12 białych pionków
     @Test
-    void pieceCannotCaptureEmptyField() {
-        Game game = new Game();
+    void boardHas12WhitePieces() {// sprawdzamy liczbę białych
+        Game game = new Game();// nowa gra
+        int count = 0;// licznik białych pionków
 
-        assertFalse(game.makeMove("A3-C5"));
+        for (int row = 0; row < 8; row++) {// przechodzimy po wierszach
+            for (int column = 0; column < 8; column++) {// przechodzimy po kolumnach
+                Field field = game.getBoard().getField(row, column);// aktualne pole
+
+                if (!field.isEmpty()// na polu stoi pionek
+                        && field.getPiece().getColor() == PieceColor.WHITE) {// i jest biały
+                    count++;// zwiększamy licznik
+                }// koniec sprawdzania pola
+            }// koniec pętli po kolumnach
+        }// koniec pętli po wierszach
+
+        assertEquals(12, count);// powinno być dokładnie 12
     }
 
+    // Na początku gry jest 12 czarnych pionków
     @Test
-    void pieceCannotMoveOutsideBoard() {
-        Game game = new Game();
+    void boardHas12BlackPieces() {// sprawdzamy liczbę czarnych
+        Game game = new Game(); // nowa gra
+        int count = 0;// licznik czarnych pionków
 
-        assertFalse(game.makeMove("A3-I4"));
+        for (int row = 0; row < 8; row++) {// przechodzimy po wierszach
+            for (int column = 0; column < 8; column++) {// przechodzimy po kolumnach
+                Field field = game.getBoard().getField(row, column);// aktualne pole
+
+                if (!field.isEmpty()// na polu stoi pionek
+                        && field.getPiece().getColor() == PieceColor.BLACK) {// i jest czarny
+                    count++;// zwiększamy licznik
+                }// koniec sprawdzania pola
+            }// koniec pętli po kolumnach
+        }// koniec pętli po wierszach
+
+        assertEquals(12, count);// powinno być dokładnie 12
     }
 
+     // Kilka ruchów po kolei, na końcu czarny z A5 bije białego na B4 i staje na C3
     @Test
-    void boardHas12WhitePieces() {
-        Game game = new Game();
-        int count = 0;
+    void pieceCanCaptureBackwards() {// uwaga: dla czarnych A5-C3 to bicie w ich kierunku ruchu
+        Game game = new Game();// nowa gra
 
-        for (int row = 0; row < 8; row++) {
-            for (int column = 0; column < 8; column++) {
-                Field field = game.getBoard().getField(row, column);
+        Board board = game.getBoard();// pobieramy planszę, żeby ją przygotować
 
-                if (!field.isEmpty()
-                        && field.getPiece().getColor() == PieceColor.WHITE) {
-                    count++;
-                }
-            }
-        }
+        board.getField(3, 1).setPiece(new Piece(PieceColor.BLACK));// stawiamy czarny pionek na B4
 
-        assertEquals(12, count);
-    }
+        assertTrue(game.makeMove("A3-C5")); // biały bije czarnego na B4
+        assertTrue(game.makeMove("B6-A5"));// zwykły ruch czarnych
+        assertTrue(game.makeMove("C3-D4"));// ruch białych, który zwalnia pole C3
 
-    @Test
-    void boardHas12BlackPieces() {
-        Game game = new Game();
-        int count = 0;
+        board.getField(3, 1).setPiece(new Piece(PieceColor.WHITE));// stawiamy biały pionek na B4
 
-        for (int row = 0; row < 8; row++) {
-            for (int column = 0; column < 8; column++) {
-                Field field = game.getBoard().getField(row, column);
+        assertTrue(game.makeMove("A5-C3"));// czarny przeskakuje nad B4
 
-                if (!field.isEmpty()
-                        && field.getPiece().getColor() == PieceColor.BLACK) {
-                    count++;
-                }
-            }
-        }
-
-        assertEquals(12, count);
-    }
-
-    @Test
-    void pieceCanCaptureBackwards() {
-        Game game = new Game();
-
-        Board board = game.getBoard();
-
-        board.getField(3, 1).setPiece(new Piece(PieceColor.BLACK));
-
-        assertTrue(game.makeMove("A3-C5"));
-        assertTrue(game.makeMove("B6-A5"));
-        assertTrue(game.makeMove("C3-D4"));
-
-        board.getField(3, 1).setPiece(new Piece(PieceColor.WHITE));
-
-        assertTrue(game.makeMove("A5-C3"));
-
-        assertTrue(board.getField(3, 1).isEmpty());
-    }
-}
+        assertTrue(board.getField(3, 1).isEmpty());// biały pionek z B4 został zbity
+    }// koniec testu
+}// koniec klasy GameTest
