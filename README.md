@@ -1,17 +1,104 @@
-# lab04
-Gra w warcaby
+# Gra w warcaby
+
+Projekt przedstawia konsolową grę w warcaby dla dwóch graczy. Gra działa w architekturze klient-serwer i wykorzystuje gniazda sieciowe (`ServerSocket` i `Socket`).
+
+## Wymagania
+
+- Java 17 lub nowsza
+- Apache Maven
+- JUnit 5
+
+## Podział pakietów
+
+- `warcaby.model` — logika gry, plansza, pola, piony i pozycje.
+- `warcaby.server` — serwer gry (`GameServer`) i obsługa połączeń klientów (`ClientHandler`).
+- `warcaby.client` — klient gry (`GameClient`) i wyświetlanie planszy w konsoli (`ConsoleBoardRenderer`).
 
 ## Zasady gry
 
-### Zaimplementowane w Iteracji 1 (zasady 1–4)
-1. **Plansza:** Gra toczy się na planszy 8×8, wykorzystywane są wyłącznie 32 ciemne pola.
-2. **Rozstawienie i tury:** Każdy gracz zaczyna z 12 pionami (białe i czarne) w pierwszych trzech rzędach po swojej stronie. Zaczynają białe, ruchy wykonywane są na przemian.
-3. **Ruch piona:** Zwykły pion porusza się o jedno wolne ciemne pole po przekątnej do przodu.
-4. **Bicie pojedyncze:** Pion zbija pion przeciwnika, przeskakując nad nim po przekątnej (do przodu lub do tyłu) na wolne pole bezpośrednio za nim. Zbity pion jest usuwany z planszy *(w Iteracji 1 nie obowiązuje przymus bicia)*.
+### Zaimplementowane w Iteracji 1
 
-### Pozostałe zasady (planowane w kolejnych iteracjach)
-5. **Bicie wielokrotne:** Obowiązek kontynuowania kolejnych skoków tym samym pionem w jednej turze; zbite piony są zdejmowane po zakończeniu całej sekwencji.
-6. **Przymus bicia:** Bicie jest obowiązkowe; przy kilku możliwych ścieżkach gracz musi wybrać tę z największą liczbą bić.
-7. **Promocja na damkę:** Zakończenie ruchu na ostatnim rzędzie po stronie przeciwnika awansuje zwykłego piona na damkę.
-8. **Damka:** Porusza się i bije po przekątnej o dowolną liczbę wolnych pól (do przodu i do tyłu), lądując na dowolnym wolnym polu za zbitym pionem.
-9. **Koniec gry:** Przegrana następuje po utracie wszystkich pionów, braku legalnych ruchów lub poddaniu się. Remis następuje po 15 kolejnych ruchach damek bez bicia i ruchu pionem lub przy trzykrotnym powtórzeniu pozycji.
+1. **Plansza:** Gra odbywa się na planszy 8x8. Wykorzystywane są tylko ciemne pola.
+2. **Rozstawienie i tury:** Każdy gracz zaczyna z 12 pionami. Zaczynają białe, a gracze wykonują ruchy na przemian.
+3. **Ruch piona:** Zwykły pion porusza się o jedno wolne ciemne pole po przekątnej do przodu.
+4. **Bicie pojedyncze:** Pion może zbić pion przeciwnika, przeskakując nad nim po przekątnej do przodu lub do tyłu na wolne pole. Zbity pion jest usuwany z planszy. W Iteracji 1 bicie nie jest obowiązkowe.
+
+### Zasady planowane w kolejnych iteracjach
+
+5. Bicie wielokrotne.
+6. Przymus bicia.
+7. Promocja piona na damkę.
+8. Ruchy i bicie damką.
+9. Zakończenie gry i remis.
+
+## Kompilacja i uruchomienie
+
+### 1. Kompilacja i testy
+
+W katalogu głównym projektu wykonaj:
+
+```bash
+mvn clean test
+```
+
+### 2. Uruchomienie serwera
+
+Otwórz pierwszy terminal i wpisz:
+
+```bash
+java -cp target/classes warcaby.server.GameServer
+```
+
+Serwer domyślnie działa na porcie 8888.
+
+### 3. Uruchomienie pierwszego klienta
+
+Otwórz drugi terminal i wpisz:
+
+```bash
+java -cp target/classes warcaby.client.GameClient
+```
+
+Pierwszy klient otrzymuje białe piony (WHITE).
+
+### 4. Uruchomienie drugiego klienta
+
+Otwórz trzeci terminal i wpisz:
+
+```bash
+java -cp target/classes warcaby.client.GameClient
+```
+
+Drugi klient otrzymuje czarne piony (BLACK).
+
+### 5. Wykonywanie ruchów
+
+Ruch należy wpisywać w formacie:
+
+```text
+A3-B4
+```
+
+Przykład oznacza ruch z pola A3 na pole B4.
+
+Serwer sprawdza poprawność ruchu i wysyła aktualny stan planszy do obu klientów.
+
+Aby opuścić grę, wpisz:
+
+```text
+QUIT
+```
+
+## Testy
+
+Testy jednostkowe i test komunikacji sieciowej można uruchomić poleceniem:
+
+```bash
+mvn clean test
+```
+
+## Diagramy UML
+
+Diagram klas: [Diagram klas](docs/diagram-klas.md)
+
+Diagram sekwencji: [Diagram sekwencji](docs/diagram-sekwencji.md)
