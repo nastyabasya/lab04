@@ -1,22 +1,19 @@
-package warcaby.client;
+package warcaby.client; // pakiet z kodem klienta
 
-// Klasa odpowiedzialna za wyświetlanie planszy w konsoli
-public class ConsoleBoardRenderer {
+// Wyświetla planszę w konsoli (oddzielone od GameClient pod przyszłe GUI)
+public class ConsoleBoardRenderer { // początek klasy
 
     // Metoda wypisuje planszę na ekranie gracza
-    public void render(String boardData) {
-        // Sprawdzamy, czy tekst planszy nie jest pusty
-        if (boardData == null || boardData.isEmpty()) {
-            System.out.println("No board data available.");
+    public void render(String boardData) { // boardData to plansza zapisana w jednej linii
+        if (boardData == null || boardData.isEmpty()) { // sprawdzamy, czy tekst planszy nie jest pusty
+            System.out.println("No board data available."); // informujemy, że nie ma czego wyświetlić
             return;
         }
 
-        // Zamieniamy znak '|' z powrotem na nową linię
-        String formattedBoard = boardData.replace("|", "\n");
+        String formattedBoard = boardData.replace("|", "\n"); // zamieniamy znak '|' z powrotem na nową linię
 
-        // Wyświetlamy ramkę i aktualną planszę
-        System.out.println("-------------------------");
-        System.out.println(formattedBoard);
-        System.out.println("-------------------------");
+        System.out.println("-------------------------"); // górna ramka
+        System.out.println(formattedBoard); // aktualna plansza
+        System.out.println("-------------------------"); // dolna ramka
     }
 }
