@@ -8,9 +8,17 @@ public class Board { //klasa board
 
     //konstruktor: tworzy plansze i ustawia pionki na pozycjach startowych
     public Board() { //wywolamy przez new board()
+        this(false); //false = plansza nie jest pusta, ustawiamy pionki
+    } //koniec konstruktora
+
+    //konstruktor: empty = true tworzy plansze bez pionkow (przydatne w testach)
+    public Board(boolean empty) { //wywolamy przez new board(true)
         fields = new Field[8][8]; //tworzymy tablice na 64 pola
         createFields(); //wypelniamy tablice polami
-        placePieces(); //ustawiamy pionki
+
+        if (!empty) { //plansza ma byc startowa
+            placePieces(); //ustawiamy pionki
+        } //koniec sprawdzania
     } //koniec konstruktora
 
     //tworzy wszystkie 64 pola planszy
