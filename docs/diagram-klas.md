@@ -3,21 +3,45 @@
 
 ```mermaid
 classDiagram
-    class Game {
+     class Game {
         -Board board
         -PieceColor currentTurn
         -boolean gameOver
         -PieceColor winner
-        +makeMove(String move) boolean
+        -boolean draw
+        -int kingMovesCounter
+        -Map~String, Integer~ positionsCounter
+        +Game()
+        +Game(Board board, PieceColor currentTurn)
+        +makeMove(String moveText) boolean
+        +getLegalMoves() List~Move~
+        +resign(PieceColor color) void
         +getBoard() Board
         +getCurrentTurn() PieceColor
         +isGameOver() boolean
         +getWinner() PieceColor
+        +isDraw() boolean
         +getBoardAsString() String
+        -findCaptures(...) void
+        -addSimpleMoves(...) void
+        -executeMove(Move move) void
+    }
+
+    class Move {
+        -List~Position~ path
+        -List~Position~ captured
+        +getPath() List~Position~
+        +getCaptured() List~Position~
+        +getStart() Position
+        +getEnd() Position
+        +isCapture() boolean
+        +toString() String
     }
 
     class Board {
         -Field[][] fields
+        +Board()
+        +Board(boolean empty)
         +getField(int row, int column) Field
         -createFields()
         -placePieces()
@@ -36,7 +60,10 @@ classDiagram
 
     class Piece {
         -PieceColor color
+        -boolean king
         +getColor() PieceColor
+        +isKing() boolean
+        +promote() void
     }
 
     class Position {
@@ -44,6 +71,9 @@ classDiagram
         -int column
         +getRow() int
         +getColumn() int
+        +equals(Object other) boolean
+        +hashCode() int
+        +toString() String
     }
 
     class PieceColor {
@@ -101,6 +131,8 @@ classDiagram
     Field o-- Piece
     Piece --> PieceColor
     Game --> PieceColor
+    Game ..> Move
+    Move --> Position
 
     GameServer o-- ClientHandler
     ClientHandler --> Game
